@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+        integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Music Player</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="main_div">
+        <div class="music_container">
+            <h2 id="title">LOTUS LANE</h2>
+            <h3 id="artist">The Loyalist</h3>
+            <div class="img_container">
+                <img src="images/1.jpg" alt="">
+            </div>
+
+            <audio src="music/3.mp3"></audio>
+
+            <!-- progress bar -->
+            <div class="progressbar_container" id="progress_container">
+                <div class="progress_duration_meter">
+                    <div id="current_time">
+                        0:00
+                    </div>
+                    <div id="duration_time">0:00</div>
+                </div>
+                <div class="progress_div" id="progress_div">
+                    <div class="progress" id="progress"></div>
+                </div>
+            </div>
+
+            <!-- Volume Control -->
+            <div class="volume_control">
+                <i class="fa-solid fa-volume-low" id="volume_down" title="Volume Down"></i>
+                <input type="range" min="'0" max="1" step="0.01" value="0.5" class="volume_range" id="volume_range">
+                <i class="fa-solid fa-volume-high" id="volume_high" title="Volume High"></i>
+
+            </div>
+            <!-- Controls -->
+            <div class="music_controls">
+                <i class="fa-solid fa-backward" id="prev" title="Previous"></i>
+                <i class="fa-solid fa-play main_button" id="play" title="Play"></i>
+                <i class="fa-solid fa-forward" id="next" title="Next"></i>
+
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        ;
+        const audio = document.querySelector("audio");
+        const play = document.getElementById("play");
+        const img = document.querySelector("img");
+        const prev = document.getElementById('prev');
+        const next = document.getElementById("next");
+        const title = document.getElementById("title");
+        const artist = document.getElementById("artist");
+
+        let progress = document.getElementById('progress');
+        let current_time = document.getElementById('current_time');
+        let duration_time = document.getElementById('duration_time');
+        const progress_div = document.getElementById("progress_div");
+
+
+
+        const arr = [
+            {
+                title: "Donald trump vs Elon musk",
+                artist: "The Loyalist",
+                music: "music/3.mp3",
+                img: "images/1.jpg"
+            },
+            {
+                title: "Lotus Lane",
+                artist: "Samuel Kim",
+                music: "music/2.mp3",
+                img: "images/2.jpg"
+            },
+            {
+                title: "Lost in the Echo",
+                artist: "Linkin Park",
+                music: "music/1.mp3",
+                img: "images/3.jpg"
+            },
+            {
+                title: "Numb",
+                artist: "Linkin Park",
+                music: "music/4.mp3",
+                img: "images/4.jpg"
+            }
+        ]
+
+        play.addEventListener('click', () => {
+
+            // play or pause the audio
+            if (audio.paused) {
+                audio.play();
+                play.classList.remove('fa-play');
+                play.classList.add('fa-pause');
+                img.classList.add('anime')
+            }
+            else {
+                audio.pause();
+                play.classList.remove("fa-pause");
+                play.classList.add("fa-play");
+                img.classList.remove('anime');
+            }
+        });
+
+        const changeMusic = (index) => {
+            audio.src = arr[index].music;
+            img.src = arr[index].img;
+
+            if (arr[index].title.length > 10) {
+                title.innerHTML = arr[index].title.slice(0, 10) + "...";
+            } else {
+                title.innerHTML = arr[index].title;
+            }
+
+            artist.innerHTML = arr[index].artist;
+            audio.play();
+            play.classList.remove('fa-play');
+            play.classList.add('fa-pause');
+            img.classList.add('anime');
+        }
+
+        let i = 0;
+        // for next button
+        next.addEventListener('click', () => {
+            i++;
+            if (i >= arr.length) {
+                i = 0;
+            }
+            changeMusic(i)
+        });
+
+        // for previous button 
+        prev.addEventListener("click", () => {
+
+            i--;
+            if (i < 0) {
+                i = arr.length - 1;
+            }
+            changeMusic(i);
+        })
+
+        // for audio ended
+        audio.addEventListener("ended", () => {
+            i++;
+            if (i >= arr.length) {
+                i = 0;
+            }
+            changeMusic(i);
+        });
+
+        // volume control 
+        const volSlider = document.getElementById('volume_range');
+
+        volSlider.addEventListener('input', () => {
+            // console.log(volSlider.min, volSlider.max, volSlider.value);
+            
+            const min = Number(volSlider.min);
+            const max = Number(volSlider.max);
+            const val = Number(volSlider.value);
+            audio.volume = val;
+            volSlider.style.background = `linear-gradient(to right, #000 ${val*100}%, #ccc ${val*100}%)`;
+        });
+
+        // progress js work 
+        audio.addEventListener('timeupdate', (event) => {
+            const { currentTime, duration } = event.target;
+            const progressPercent = (currentTime / duration) * 100;
+            progress.style.width = `${progressPercent}%`;
+
+            // update current time and duration
+            const minutes = Math.floor(currentTime / 60).toFixed(0);
+            const second = Math.floor(currentTime % 60).toFixed(0);
+            const durationMinutes = Math.floor(duration / 60).toFixed(0);
+            const durationSecond = Math.floor(duration % 60).toFixed(0);
+
+            current_time.textContent = `${minutes}:${second < 10 ? '0' + second : second}`;
+            if (duration) {
+                duration_time.textContent = `${durationMinutes}:${durationSecond < 10 ? '0' + durationSecond : durationSecond}`;
+            }
+        });
+
+        // for progress bar click
+        progress_div.addEventListener('click', (event) => {
+
+            let move_progress = (event.offsetX / progress_div.clientWidth) * 100;
+            progress.style.width = `${move_progress}%`;
+            const { duration } = audio;
+            audio.currentTime = (move_progress / 100) * duration;
+        });
+
+    </script>
+</body>
+
+</html>

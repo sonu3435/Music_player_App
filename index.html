@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <h1>Music Player</h1>
+    <input type="range" min="0" max="100" value="50" id="volumeControl">
+
+    <script>
+        const vol = document.getElementById('volumeControl')
+        console.log(vol.value)
+        vol.addEventListener('input', () => {
+            console.log(vol.value/100)
+        })
+    </script>
+
+</body>
+</html>
